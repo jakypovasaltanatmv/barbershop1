@@ -220,7 +220,7 @@ export const BRANCHES: BranchLocation[] = [
       ru: 'Ежедневно 09:00 – 22:00',
       en: 'Daily 09:00 – 22:00',
     },
-    phone: '+996 555 880 128',
+    phone: '+996 706 693 917',
     lat: 42.8758,
     lng: 74.5998,
     googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=42.8758,74.5998',

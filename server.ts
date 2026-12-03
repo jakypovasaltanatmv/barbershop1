@@ -1,8 +1,8 @@
-import express from 'express';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
-import { GoogleGenAI } from '@google/genai';
+import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
+import dotenv from "dotenv";
+import { GoogleGenAI } from "@google/genai";
 
 dotenv.config();
 
@@ -12,7 +12,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = 3000;
 
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: "1mb" }));
 
 interface BookingRecord {
   id: string;
@@ -36,8 +36,8 @@ If the user writes in Kyrgyz (кыргызча), answer in natural Kyrgyz. If in
 Barbershop details:
 - Name: KARA Barbershop
 - Branches in Bishkek:
-  1. Center Branch (Борбордук филиал / Центральный филиал): Chuy Avenue 128, Bishkek (Чүй пр., 128). Daily 09:00–22:00. Phone: +996 555 880 128.
-  2. South Branch (Түштүк филиал / Южный филиал): Manas Avenue 44, Bishkek (Манас пр., 44). Daily 10:00–22:00. Phone: +996 555 880 044.
+  1. Center Branch (Борбордук филиал / Центральный филиал): Chuy Avenue 128, Bishkek (Чүй пр., 128). Daily 09:00–22:00. Phone: +996 706 693 917.
+  2. South Branch (Түштүк филиал / Южный филиал): Manas Avenue 44, Bishkek (Манас пр., 44). Daily 10:00–22:00. Phone: +996 706 693 917.
 - Services & Prices (in KGS / сом):
   1. Signature Haircut (Фирмалык чач кырктыруу / Фирменная стрижка) — 1 200 сом · 45 мин
   2. Skin Fade & Precision Trim (Скин-фейд / Скин-фейд и окантовка) — 1 000 сом · 40 мин
@@ -54,26 +54,26 @@ Barbershop details:
 Guidelines:
 - Give tailored hairstyle advice based on face shape, hair texture, or maintenance preferences.
 - Help guests choose the right service, master barber, and branch.
-- Remind them they can confirm their exact slot using the Booking Form on the page or by calling +996 555 880 128.
+- Remind them they can confirm their exact slot using the Booking Form on the page or by calling +996 706 693 917.
 - Never invent fake booking confirmations inside chat; instruct them to use the booking form for final confirmation.`;
 
-app.post('/api/chat', async (req, res) => {
+app.post("/api/chat", async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       res.status(500).json({
-        error: 'GEMINI_API_KEY is not configured on the server.',
+        error: "GEMINI_API_KEY is not configured on the server.",
       });
       return;
     }
 
     const { messages, language } = req.body as {
-      messages?: Array<{ role: 'user' | 'model'; text: string }>;
-      language?: 'ky' | 'ru' | 'en';
+      messages?: Array<{ role: "user" | "model"; text: string }>;
+      language?: "ky" | "ru" | "en";
     };
 
     if (!Array.isArray(messages) || messages.length === 0) {
-      res.status(400).json({ error: 'Messages array is required.' });
+      res.status(400).json({ error: "Messages array is required." });
       return;
     }
 
@@ -81,25 +81,25 @@ app.post('/api/chat', async (req, res) => {
       apiKey,
       httpOptions: {
         headers: {
-          'User-Agent': 'aistudio-build',
+          "User-Agent": "aistudio-build",
         },
       },
     });
 
     const langHint =
-      language === 'ky'
-        ? 'Preferred UI language: Kyrgyz (кыргызча).'
-        : language === 'ru'
-          ? 'Preferred UI language: Russian (русский).'
-          : 'Preferred UI language: English.';
+      language === "ky"
+        ? "Preferred UI language: Kyrgyz (кыргызча)."
+        : language === "ru"
+          ? "Preferred UI language: Russian (русский)."
+          : "Preferred UI language: English.";
 
     const contents = messages.map((m) => ({
-      role: m.role === 'model' ? 'model' : 'user',
+      role: m.role === "model" ? "model" : "user",
       parts: [{ text: m.text }],
     }));
 
     const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
+      model: "gemini-4-hydrogen",
       contents,
       config: {
         systemInstruction: `${SYSTEM_INSTRUCTION}\n${langHint}`,
@@ -108,29 +108,37 @@ app.post('/api/chat', async (req, res) => {
 
     const reply = response.text?.trim();
     if (!reply) {
-      res.status(502).json({ error: 'Empty response from AI service.' });
+      res.status(502).json({ error: "Empty response from AI service." });
       return;
     }
 
     res.json({ reply });
   } catch (err: unknown) {
-    console.error('Gemini chat error:', err);
+    console.error("Gemini chat error:", err);
     const message =
-      err instanceof Error ? err.message : 'Failed to process chat request.';
+      err instanceof Error ? err.message : "Failed to process chat request.";
     res.status(500).json({ error: message });
   }
 });
 
-app.get('/api/bookings', (_req, res) => {
+app.get("/api/bookings", (_req, res) => {
   res.json({ bookings });
 });
 
-app.post('/api/bookings', (req, res) => {
+app.post("/api/bookings", (req, res) => {
   const { name, phone, serviceId, barberId, branchId, date, time, notes } =
     req.body as Partial<BookingRecord>;
 
-  if (!name || !phone || !serviceId || !barberId || !branchId || !date || !time) {
-    res.status(400).json({ error: 'Missing required booking fields.' });
+  if (
+    !name ||
+    !phone ||
+    !serviceId ||
+    !barberId ||
+    !branchId ||
+    !date ||
+    !time
+  ) {
+    res.status(400).json({ error: "Missing required booking fields." });
     return;
   }
 
@@ -152,22 +160,22 @@ app.post('/api/bookings', (req, res) => {
 });
 
 async function startServer() {
-  if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
+  if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: "spa",
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.resolve(__dirname, 'dist');
+    const distPath = path.resolve(__dirname, "dist");
     app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    app.get("*", (_req, res) => {
+      res.sendFile(path.join(distPath, "index.html"));
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`KARA Barbershop server running on http://0.0.0.0:${PORT}`);
   });
 }
